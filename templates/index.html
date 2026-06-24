@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Workato Instance Health</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTUiIGZpbGw9IiMxYzFjMWUiLz48cGF0aCBkPSJNMTQgMjAgTDIzIDQ1IEwzMiAyNyBMNDEgNDUgTDUwIDIwIiBmaWxsPSJub25lIiBzdHJva2U9IiMyZGQ0YmYiIHN0cm9rZS13aWR0aD0iNi41IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz48L3N2Zz4=" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}?v={{ asset_version }}" />
+</head>
+<body>
+
+  <!-- ===== Top bar: brand + live status + global actions ===== -->
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-logo" aria-hidden="true"><img src="data:image/png;base64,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" alt="Workato" /></span>
+      <h1>Workato Instance Health</h1>
+    </div>
+    <nav class="tabs" role="tablist" aria-label="Primary views">
+      <button class="tab active" data-tab="customers" role="tab" aria-selected="true" title="Customer health at a glance">Customers</button>
+      <button class="tab" data-tab="recipes" role="tab" aria-selected="false" title="Advanced recipe performance analysis">Recipe Failures</button>
+    </nav>
+    <div class="topbar-meta">
+      <span id="poll-status" class="pill">—</span>
+      <span id="last-poll" class="muted small">—</span>
+      <button id="refresh-btn" class="btn" title="Trigger an immediate re-poll">↻ Refresh</button>
+      <button id="export-btn" class="btn btn-ghost" title="Download full snapshot as JSON">⭳ Export</button>
+      <button id="validate-btn" class="btn btn-ghost" title="Test all credentials in .env">Validate</button>
+      <button id="settings-btn" class="btn btn-ghost" title="Settings">⚙ Settings</button>
+    </div>
+  </header>
+
+  <div id="view-customers" class="view-pane">
+  <!-- ===== Summary strip: clickable tier cards (drive the category filter) ===== -->
+  <section id="summary" class="summary"></section>
+
+  <!-- Subbar: view controls + inline picklist filters on a single line.
+       Category is driven by the clickable summary tier cards above — no picklist. -->
+  <div class="subbar">
+    <!-- Left cluster: view + sort + filters -->
+    <div class="subbar-cluster subbar-left">
+      <div class="filter-group inline control-view">
+        <span class="filter-label">View</span>
+        <div class="view-toggle" title="View mode" role="group" aria-label="View mode">
+          <button class="view-btn active" data-view="grid" title="Grid">⊞</button>
+          <button class="view-btn" data-view="list" title="List">☰</button>
+          <button class="view-btn" data-view="compact" title="Compact">⊟</button>
+        </div>
+      </div>
+
+      <span class="subbar-divider" aria-hidden="true"></span>
+
+      <div class="filter-group inline control-sort">
+        <label class="filter-label" for="sort-by">Sort</label>
+        <select id="sort-by" title="Sort by">
+          <option value="tier">Severity</option>
+          <option value="name">Name A–Z</option>
+          <option value="failrate">Fail Rate ↓</option>
+          <option value="failjobs">Failed Jobs ↓</option>
+          <option value="totaljobs">Total Jobs ↓</option>
+          <option value="activity">Last Activity</option>
+        </select>
+      </div>
+
+      <span class="subbar-divider" aria-hidden="true"></span>
+
+      <div class="filter-group inline control-scope">
+        <span class="filter-label">Recipe scope</span>
+        <div class="ms-mount" id="ms-scope" data-summary="All recipes"></div>
+      </div>
+
+      <div class="filter-group inline control-dc">
+        <span class="filter-label">Data center</span>
+        <div class="ms-mount" id="ms-dc" data-summary="All regions"></div>
+      </div>
+
+      <div class="filter-group inline control-window">
+        <label class="filter-label" for="job-window">Job window</label>
+        <select id="job-window" title="Lookback window for the detailed failed-job scan">
+          <option value="1">Last 24h</option>
+          <option value="7">Last 7 days</option>
+          <option value="30">Last 30 days</option>
+          <option value="90">Last 90 days</option>
+          <option value="180">Last 180 days</option>
+          <option value="365">Last 365 days</option>
+          <option value="0">All time</option>
+        </select>
+        <span id="job-window-spin" class="mini-spin" hidden></span>
+      </div>
+
+      <div class="filter-group inline control-clear">
+        <button id="clear-filters" class="btn btn-ghost btn-sm" title="Clear all filters">Clear filters</button>
+      </div>
+    </div>
+
+    <!-- Right cluster: search + status -->
+    <div class="subbar-cluster subbar-right">
+      <div class="filter-group inline control-search">
+        <label class="filter-label" for="filter">Workspace search</label>
+        <div class="search-wrap">
+          <span class="search-icon" aria-hidden="true">⌕</span>
+          <input id="filter" type="search" placeholder="Filter workspaces…" />
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ===== Workspace cards / list / compact (rendered by JS) ===== -->
+  <main id="grid" class="grid view-grid"></main>
+  <p id="empty-note" class="empty-note" hidden></p>
+  </div>
+
+  <!-- ===== RECIPES TAB: advanced cross-workspace recipe analysis ===== -->
+  <div id="view-recipes" class="view-pane" hidden>
+    <section id="recipes-summary" class="summary"></section>
+
+    <div class="subbar recipes-subbar">
+      <div class="subbar-cluster subbar-left">
+        <div class="filter-group inline">
+          <label class="filter-label" for="r-sort">Sort</label>
+          <select id="r-sort" title="Sort recipes">
+            <option value="failrate">Fail Rate ↓</option>
+            <option value="failjobs">Failed Jobs ↓</option>
+            <option value="totaljobs">Total Jobs ↓</option>
+            <option value="tasks">Tasks ↓</option>
+            <option value="activity">Last Run</option>
+            <option value="name">Name A–Z</option>
+            <option value="workspace">Workspace A–Z</option>
+          </select>
+        </div>
+        <span class="subbar-divider" aria-hidden="true"></span>
+        <div class="filter-group inline">
+          <span class="filter-label">Severity</span>
+          <div class="ms-mount" id="ms-severity" data-summary="All severities"></div>
+        </div>
+        <div class="filter-group inline">
+          <span class="filter-label">State</span>
+          <div class="ms-mount" id="ms-state" data-summary="All states"></div>
+        </div>
+        <div class="filter-group inline">
+          <span class="filter-label">Workspace</span>
+          <div class="ms-mount" id="ms-workspace" data-summary="All workspaces"></div>
+        </div>
+        <span class="subbar-divider" aria-hidden="true"></span>
+        <div class="filter-group inline control-window">
+          <label class="filter-label" for="r-job-window">Job window</label>
+          <select id="r-job-window" title="Lookback window for the failed-job scan (shared with Customers)">
+            <option value="1">Last 24h</option>
+            <option value="7">Last 7 days</option>
+            <option value="30">Last 30 days</option>
+            <option value="90">Last 90 days</option>
+            <option value="180">Last 180 days</option>
+            <option value="365">Last 365 days</option>
+            <option value="0">All time</option>
+          </select>
+        </div>
+        <div class="filter-group inline">
+          <button id="r-clear" class="btn btn-ghost btn-sm" title="Clear recipe filters">Clear filters</button>
+          <span id="r-count" class="muted small"></span>
+        </div>
+      </div>
+      <div class="subbar-cluster subbar-right">
+        <div class="filter-group inline control-search">
+          <label class="filter-label" for="r-filter">Recipe search</label>
+          <div class="search-wrap">
+            <span class="search-icon" aria-hidden="true">⌕</span>
+            <input id="r-filter" type="search" placeholder="Filter recipes…" />
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <main id="recipes-table" class="recipes-table-wrap"></main>
+    <p id="recipes-empty" class="empty-note" hidden></p>
+  </div>
+
+  <!-- ===== Per-workspace detail modal ===== -->
+  <div id="modal" class="modal" hidden>
+    <div class="modal-inner">
+      <div class="modal-sticky">
+        <div class="modal-head">
+          <div class="modal-title-wrap">
+            <span id="modal-tier-dot" class="modal-tier-dot"></span>
+            <h2 id="modal-title">—</h2>
+          </div>
+          <div class="modal-head-actions">
+            <button id="modal-export" class="btn btn-ghost btn-sm" title="Download this workspace as JSON">⭳ JSON</button>
+            <button id="modal-close" class="btn btn-ghost btn-sm" title="Close">✕</button>
+          </div>
+        </div>
+        <div id="modal-subtitle" class="modal-subtitle"></div>
+
+        <!-- Per-customer filters: independent of the main screen, reset on open -->
+        <div class="modal-filterbar">
+          <div class="mf-group">
+            <label class="filter-label" for="m-scope">Recipe scope</label>
+            <select id="m-scope">
+              <option value="all">All recipes</option>
+              <option value="active">Active only</option>
+              <option value="inactive">Inactive only</option>
+            </select>
+          </div>
+          <div class="mf-group">
+            <label class="filter-label" for="m-window">Time frame</label>
+            <select id="m-window">
+              <option value="0">All time</option>
+              <option value="1">Last 24h</option>
+              <option value="7">Last 7 days</option>
+              <option value="30">Last 30 days</option>
+              <option value="90">Last 90 days</option>
+              <option value="180">Last 180 days</option>
+              <option value="365">Last 365 days</option>
+            </select>
+          </div>
+          <div class="mf-group">
+            <label class="filter-label" for="m-severity">Severity</label>
+            <select id="m-severity">
+              <option value="all">All severities</option>
+              <option value="major">Major</option>
+              <option value="attention">Attention</option>
+              <option value="minor">Minor</option>
+              <option value="healthy">Healthy</option>
+            </select>
+          </div>
+          <button id="m-clear" class="btn btn-ghost btn-sm" title="Clear modal filters">Clear</button>
+          <div class="mf-actions">
+            <button id="m-master-triage" class="btn btn-sm btn-master-triage" title="Generate the master triage context package for every non-healthy recipe in this customer"><svg class="triage-ico" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><rect x="9.4" y="2.6" width="5.2" height="18.8" rx="2.2" fill="#30d158"/><rect x="2.6" y="9.4" width="18.8" height="5.2" rx="2.2" fill="#30d158"/></svg> Master Triage</button>
+            <button id="m-refresh" class="btn btn-sm m-refresh-btn" title="Truncate &amp; re-pull this customer's data from Workato">↻ Refresh customer</button>
+          </div>
+        </div>
+      </div>
+      <div id="modal-body" class="modal-body"></div>
+    </div>
+  </div>
+
+
+  <!-- ===== Recipe deep-dive analysis modal ===== -->
+  <div id="recipe-modal" class="modal" hidden>
+    <div class="modal-inner">
+      <div class="modal-sticky">
+        <div class="modal-head">
+          <div class="modal-title-wrap">
+            <span id="recipe-modal-dot" class="modal-tier-dot"></span>
+            <h2 id="recipe-modal-title">—</h2>
+          </div>
+          <div class="modal-head-actions">
+            <button id="recipe-modal-close" class="btn btn-ghost btn-sm" title="Close">✕</button>
+          </div>
+        </div>
+        <div id="recipe-modal-subtitle" class="modal-subtitle"></div>
+        <div id="recipe-modal-tools" class="recipe-tools"></div>
+      </div>
+      <div id="recipe-modal-body" class="modal-body"></div>
+    </div>
+  </div>
+
+  <!-- ===== Settings drawer ===== -->
+  <div id="settings-drawer" class="drawer" hidden>
+    <div class="drawer-inner">
+      <div class="drawer-head">
+        <h2>Settings</h2>
+        <button id="settings-close" class="btn btn-ghost btn-sm" title="Close">✕</button>
+      </div>
+      <form id="settings-form">
+        <div class="settings-section">
+          <div class="settings-section-title">Polling</div>
+          <label>Poll interval (seconds)
+            <input type="number" name="poll_interval_seconds" min="30" step="1" />
+          </label>
+          <label>Max concurrent workers
+            <input type="number" name="max_workers" min="1" step="1" />
+          </label>
+        </div>
+
+        <div class="settings-section">
+          <div class="settings-section-title">Rate limits</div>
+          <label>General rate limit (RPM)
+            <input type="number" name="rate_limit_rpm" min="1" step="1" />
+          </label>
+          <label>Recipe-health rate limit (RPM)
+            <input type="number" name="health_rpm" min="1" step="1" />
+          </label>
+        </div>
+
+        <div class="settings-section">
+          <div class="settings-section-title">Job scanning</div>
+          <label class="row"><input type="checkbox" name="scan_jobs" /> Scan failed jobs</label>
+          <label class="row"><input type="checkbox" name="only_failed_recipes" /> Only scan recipes with failures</label>
+          <label>Max recipes scanned for jobs
+            <input type="number" name="max_job_recipes" min="1" step="1" />
+          </label>
+          <label>Failed jobs fetched per recipe
+            <input type="number" name="failed_jobs_per_recipe" min="1" step="1" />
+          </label>
+          <label>Lookback window (days)
+            <input type="number" name="lookback_days" min="0" step="1" />
+          </label>
+          <label class="row"><input type="checkbox" name="include_deleted_recipes" /> Include deleted recipes</label>
+        </div>
+
+        <div class="settings-section">
+          <div class="settings-section-title">Recipe health (Performance Copilot)<span class="badge-exp">extra calls</span></div>
+          <label class="row"><input type="checkbox" name="fetch_recipe_health" /> Fetch recipe health scores</label>
+          <label>Max recipes for health lookup
+            <input type="number" name="max_health_recipes" min="1" step="1" />
+          </label>
+        </div>
+
+        <div class="settings-section">
+          <div class="settings-section-title">Severity thresholds (fail-rate %)</div>
+          <span class="block-hint">Failure-rate percentages that classify each tier.</span>
+          <label>Major ≥
+            <div class="threshold-row"><input type="number" name="threshold_major" min="0" max="100" step="1" /><span class="pct">%</span></div>
+          </label>
+          <label>Attention ≥
+            <div class="threshold-row"><input type="number" name="threshold_attention" min="0" max="100" step="1" /><span class="pct">%</span></div>
+          </label>
+          <label>Minor ≥
+            <div class="threshold-row"><input type="number" name="threshold_minor" min="0" max="100" step="1" /><span class="pct">%</span></div>
+          </label>
+          <span class="block-hint">A bad connection counts as <em>major</em> only when an active recipe averaging at least this many jobs per day over the lookback window depends on it (total jobs ≥ lookback days × this rate); otherwise it de-escalates to needs-attention or minor.</span>
+          <label>Connection “regularly used” rate ≥
+            <div class="threshold-row"><input type="number" name="conn_busy_jobs_per_day" min="0" step="1" /><span class="pct">job/day</span></div>
+          </label>
+        </div>
+
+        <div class="settings-section">
+          <div class="settings-section-title">Display</div>
+          <label>UI refresh interval
+            <select id="ui-refresh">
+              <option value="3">3s</option>
+              <option value="5" selected>5s</option>
+              <option value="10">10s</option>
+              <option value="30">30s</option>
+            </select>
+          </label>
+        </div>
+
+        <div class="drawer-actions">
+          <button type="submit" class="btn btn-primary">Save &amp; re-poll</button>
+          <button type="button" id="reset-defaults" class="btn btn-ghost">Reset defaults</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===== Credential validation modal ===== -->
+  <div id="validate-modal" class="modal" hidden>
+    <div class="modal-inner modal-narrow">
+      <div class="modal-head">
+        <h2>Validate credentials</h2>
+        <button id="validate-close" class="btn btn-ghost btn-sm" title="Close">✕</button>
+      </div>
+      <div id="validate-body"></div>
+    </div>
+  </div>
+
+  <script src="{{ url_for('static', filename='js/dashboard.js') }}?v={{ asset_version }}"></script>
+</body>
+</html>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
